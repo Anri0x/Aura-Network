@@ -20,6 +20,7 @@ import {
   detectAuraAction,
   parseAuraJson,
   stripMarkdownForSpeech,
+  type AuraAction,
 } from './server/auraActions.ts';
 import {
   GuardianMonitor,
@@ -783,6 +784,25 @@ function getFastConversationalReply(message: string, language: 'en' | 'ka'): str
   return null;
 }
 
+function getActionAck(action: AuraAction, language: 'en' | 'ka'): string {
+  const labels: Record<AuraAction, [string, string]> = {
+    none: ['მოთხოვნას ვამუშავებ.', 'Processing your request.'],
+    close: ['მთავარ ეკრანზე ვბრუნდები.', 'Returning to the main screen.'],
+    '/aura': ['Wi‑Fi რადარს ვხსნი.', 'Opening the live Wi‑Fi radar.'],
+    '/doctor': ['ქსელის დიაგნოსტიკას ვხსნი.', 'Opening network diagnostics.'],
+    '/isp-report': ['ISP რეპორტს ვხსნი.', 'Opening the ISP evidence report.'],
+    '/heatmap': ['Wi‑Fi დაფარვის რუკას ვხსნი.', 'Opening the Wi‑Fi heatmap.'],
+    '/wifi-qr': ['Wi‑Fi QR სტუდიას ვხსნი.', 'Opening the Wi‑Fi QR studio.'],
+    '/gaming': ['გეიმინგის სტაბილურობის ტესტს ვხსნი.', 'Opening gaming stability tests.'],
+    '/dns': ['DNS benchmark-ს ვხსნი.', 'Opening the DNS benchmark.'],
+    '/cameras': ['კამერებისა და IoT აუდიტს ვხსნი.', 'Opening the camera and IoT audit.'],
+    guardian: ['Guardian-ის ცოცხალ სტატუსს ვხსნი.', 'Opening the live Guardian status.'],
+    pair: ['მობილურის უსაფრთხო დაწყვილებას ვხსნი.', 'Opening secure mobile pairing.'],
+    setup: ['გაშვებისა და CI/CD პანელს ვხსნი.', 'Opening launch and CI/CD tools.'],
+  };
+  return labels[action][language === 'ka' ? 0 : 1];
+}
+
 async function startServer(): Promise<void> {
   // Boot original Aura Python backend silently alongside Express
   await startAuraEngine();
@@ -986,6 +1006,19 @@ async function startServer(): Promise<void> {
         action: 'none',
         provider: 'local-rules',
         model: 'aura-conversation',
+        fallbackUsed: false,
+      });
+      return;
+    }
+
+    // Short explicit tool commands should never wait for a cold LLM model.
+    // The action router is deterministic and opens the live panel immediately.
+    if (fallbackAction !== 'none' && message.length <= 100) {
+      res.json({
+        reply: getActionAck(fallbackAction, language),
+        action: fallbackAction,
+        provider: 'local-router',
+        model: 'aura-actions',
         fallbackUsed: false,
       });
       return;
