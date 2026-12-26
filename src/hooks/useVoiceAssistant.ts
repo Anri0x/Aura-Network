@@ -58,6 +58,7 @@ export function useVoiceAssistant(options: {
   const [mouthLevel, setMouthLevel] = useState(0);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const continuousListeningRef = useRef(false);
+  const listeningSessionRef = useRef(0);
   const mouthTimerRef = useRef<number | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const audioUrlRef = useRef<string | null>(null);
@@ -102,9 +103,12 @@ export function useVoiceAssistant(options: {
 
   const stopListening = useCallback(() => {
     continuousListeningRef.current = false;
+    listeningSessionRef.current += 1;
     if (recognitionRef.current) {
       try {
-        recognitionRef.current.stop();
+        // abort prevents a late onend callback from leaving the UI in a
+        // listening state on mobile Chromium/Safari.
+        recognitionRef.current.abort();
       } catch {
         // already stopped
       }
@@ -132,6 +136,8 @@ export function useVoiceAssistant(options: {
       stopSpeaking();
       stopListening();
       continuousListeningRef.current = Boolean(options.continuous);
+      const sessionId = listeningSessionRef.current + 1;
+      listeningSessionRef.current = sessionId;
 
       const rec = new Ctor();
       rec.lang = language === 'ka' ? 'ka-GE' : 'en-US';
@@ -187,7 +193,7 @@ export function useVoiceAssistant(options: {
         if (committed) {
           onFinalText(committed);
         }
-        if (continuousListeningRef.current) {
+        if (continuousListeningRef.current && listeningSessionRef.current === sessionId) {
           finalText = '';
           window.setTimeout(() => {
             if (!continuousListeningRef.current) return;
