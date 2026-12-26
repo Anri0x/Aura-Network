@@ -33,6 +33,24 @@
   padding: 1rem;
 }
 
+.aura-terminal-events {
+  margin-top: .75rem;
+  padding-top: .65rem;
+  border-top: 1px dashed color-mix(in srgb, var(--line) 70%, #22d3ee 30%);
+  display: grid;
+  gap: .35rem;
+  font: 11px/1.35 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.aura-terminal-events div {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: .5rem;
+}
+
+.aura-terminal-events span { color: #22d3ee; }
+.aura-terminal-events b { color: var(--ink-muted); font-weight: 500; overflow-wrap: anywhere; }
+
 .aura-terminal-page h2::before {
   content: '> ';
   color: #22d3ee;

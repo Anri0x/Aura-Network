@@ -105,6 +105,12 @@ interface LiveMetrics {
   traffic?: { rxRate?: number; txRate?: number };
 }
 
+interface ActivityEvent {
+  id: number;
+  timestamp: number;
+  text: string;
+}
+
 function loadPrefs(): Prefs {
   try {
     const raw = window.localStorage.getItem(PREF_KEY);
@@ -154,6 +160,7 @@ export default function App() {
   const [inputText, setInputText] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [activityLog, setActivityLog] = useState<ActivityEvent[]>([]);
   const wakeTimerRef = useRef<number | null>(null);
 
   const isKa = language === 'ka';
@@ -290,6 +297,22 @@ export default function App() {
     setActivePanel({ kind: 'aura', path: action });
   }, [pairStatus?.isHostTrusted]);
 
+  const addActivity = useCallback((text: string) => {
+    setActivityLog((prev) => [
+      { id: Date.now() + Math.random(), timestamp: Date.now(), text },
+      ...prev,
+    ].slice(0, 8));
+  }, []);
+
+  const progressFor = useCallback((text: string) => {
+    const normalized = text.toLowerCase();
+    if (/(dns|დნს)/.test(normalized)) return isKa ? 'ვამოწმებ DNS-ის რეალურ დაყოვნებას…' : 'Checking live DNS latency…';
+    if (/(კამერ|camera|rtsp|onvif)/.test(normalized)) return isKa ? 'ვამოწმებ LAN-ს კამერებისა და IoT მოწყობილობებისთვის…' : 'Auditing the LAN for cameras and IoT devices…';
+    if (/(guardian|მცველ|უსაფრთხოებ|სკან)/.test(normalized)) return isKa ? 'ვუშვებ Guardian-ის რეალურ სკანს…' : 'Running a live Guardian scan…';
+    if (/(wifi|ვაიფაი|რადარ|signal|სიგნალ)/.test(normalized)) return isKa ? 'ვკითხულობ Wi‑Fi რადიოსა და LAN ტელემეტრიას…' : 'Reading live Wi-Fi and LAN telemetry…';
+    return isKa ? 'ვამოწმებ მოთხოვნას და ვამზადებ პასუხს…' : 'Checking your request and preparing an answer…';
+  }, [isKa]);
+
   const robotState: RobotState = voice.isListening
     ? 'listening'
     : isSending
@@ -338,6 +361,9 @@ export default function App() {
     setInputText('');
     setIsSending(true);
     setVisualState('thinking');
+    const progress = progressFor(text);
+    setBubbleText(progress);
+    addActivity(progress);
 
     try {
       const headers: Record<string, string> = {
@@ -362,6 +388,9 @@ export default function App() {
       // Even if LLM key isn't set or errors out, still honor direct Aura tool commands
       if (data.action) {
         applyAuraAction(data.action as AuraAction);
+        if (data.action !== 'none') {
+          addActivity(isKa ? `გაიხსნა: ${data.action}` : `Opened: ${data.action}`);
+        }
       }
 
       if (!res.ok) {
@@ -387,6 +416,7 @@ export default function App() {
       };
       setMessages((prev) => [...prev, replyMsg]);
       setBubbleText(data.reply);
+      addActivity(data.reply);
       setVisualState('idle');
       if (autoSpeak) voice.speak(data.reply);
     } catch {
@@ -395,7 +425,7 @@ export default function App() {
     } finally {
       setIsSending(false);
     }
-  }, [applyAuraAction, authToken, autoSpeak, hasWoken, isKa, isSending, language, messages, ollamaModel, provider, voice]);
+  }, [addActivity, applyAuraAction, authToken, autoSpeak, hasWoken, isKa, isSending, language, messages, ollamaModel, progressFor, provider, voice]);
 
   function handleMicToggle() {
     unlockAudio();
@@ -506,6 +536,13 @@ export default function App() {
         <div><span>voice</span><b>{liveVoice && voice.sttSupported ? 'live' : voice.sttSupported && voice.ttsSupported ? 'browser-ready' : voice.ttsSupported ? 'output-only' : 'text-only'}</b></div>
         <div><span>devices</span><b>{guardianStatus?.baselineReady ? guardianStatus.current.deviceCount : 'not scanned'}</b></div>
       </div>
+      {activityLog.length > 0 && (
+        <div className="aura-terminal-events" aria-label={isKa ? 'მოქმედებების ჟურნალი' : 'Activity log'}>
+          {activityLog.slice(0, 4).map((event) => (
+            <div key={event.id}><span>{new Date(event.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span><b>{event.text}</b></div>
+          ))}
+        </div>
+      )}
     </section>
   );
 
