@@ -1,0 +1,41 @@
+# Node & build output
+node_modules/
+dist/
+build/
+coverage/
+release/
+*.zip
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Environment & secrets (never commit real keys)
+.env
+.env.*
+!.env.example
+
+# Python bytecode & virtualenvs
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Aura local runtime telemetry & user data (generated at runtime)
+aura-engine/history.json
+aura-engine/events.json
+aura-engine/heatmap.json
+aura-engine/doctor_history.json
+aura-engine/isp_profile.json
+aura-engine/speed_history.json
+aura-engine/*.tmp
+
+# Temporary chat attachments & OS files
+public/assets/aistudio/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

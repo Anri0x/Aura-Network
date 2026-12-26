@@ -1,0 +1,336 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", "Noto Sans Georgian", system-ui, sans-serif;
+  --font-sans: "DM Sans", "Noto Sans Georgian", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --bg: #f4f6f9;
+  --panel: #ffffff;
+  --panel-muted: #f8fafc;
+  --line: #e2e8f0;
+  --ink: #0f172a;
+  --ink-muted: #475569;
+  --accent: #2563eb;
+}
+
+.aura-terminal-page {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.aura-terminal-block,
+.aura-terminal-cell {
+  background: color-mix(in srgb, var(--panel) 86%, #07111d 14%);
+  border: 1px solid color-mix(in srgb, var(--line) 70%, #22d3ee 30%);
+  border-radius: 4px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.03);
+}
+
+.aura-terminal-cell {
+  padding: 1rem;
+}
+
+.aura-terminal-page h2::before {
+  content: '> ';
+  color: #22d3ee;
+}
+
+html.dark {
+  --bg: #0c1016;
+  --panel: #131922;
+  --panel-muted: #18202b;
+  --line: #232d3b;
+  --ink: #e8edf4;
+  --ink-muted: #8b97a8;
+  --accent: #4c8dff;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Original TBL-AI Nova studio ceramic backdrop */
+.studio-backdrop {
+  color: #162235;
+  background:
+    radial-gradient(62% 52% at 78% 14%, rgba(255, 248, 232, 0.72) 0%, rgba(255, 248, 232, 0) 70%),
+    radial-gradient(54% 48% at 16% 86%, rgba(169, 210, 255, 0.45) 0%, rgba(169, 210, 255, 0) 72%),
+    radial-gradient(48% 42% at 50% 42%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 76%),
+    linear-gradient(165deg, #f5f8fc 0%, #edf4fc 50%, #dce8f8 100%);
+}
+
+html.dark .studio-backdrop {
+  color: #e8edf4;
+  background:
+    radial-gradient(62% 52% at 78% 14%, rgba(56, 189, 248, 0.14) 0%, rgba(56, 189, 248, 0) 70%),
+    radial-gradient(54% 48% at 16% 86%, rgba(59, 130, 246, 0.16) 0%, rgba(59, 130, 246, 0) 72%),
+    radial-gradient(48% 42% at 50% 42%, rgba(30, 41, 59, 0.65) 0%, rgba(12, 16, 22, 0) 76%),
+    linear-gradient(165deg, #0b1018 0%, #0f1622 50%, #0c121b 100%);
+}
+
+/* Smooth 60fps compositor-only original Nova animations */
+@keyframes nova-float-body {
+  0%, 100% { transform: translate3d(0, 0px, 0); }
+  50% { transform: translate3d(0, -14px, 0); }
+}
+
+@keyframes nova-float-head {
+  0%, 100% { transform: translate3d(0, 0px, 0) rotate(-0.8deg); }
+  50% { transform: translate3d(0, -18px, 0) rotate(1.1deg); }
+}
+
+@keyframes nova-float-arm-l {
+  0%, 100% { transform: translate3d(0, 0px, 0); }
+  50% { transform: translate3d(0, -12px, 0); }
+}
+
+@keyframes nova-float-arm-r {
+  0%, 100% { transform: translate3d(0, 0px, 0); }
+  50% { transform: translate3d(0, -12px, 0); }
+}
+
+@keyframes nova-shadow-breathe {
+  0%, 100% { transform: translate3d(-50%, 0, 0) scaleX(1) scaleY(1); opacity: 0.32; }
+  50% { transform: translate3d(-50%, 0, 0) scaleX(0.84) scaleY(0.88); opacity: 0.18; }
+}
+
+@keyframes nova-thruster-pulse {
+  0%, 100% { opacity: 0.68; }
+  50% { opacity: 0.96; }
+}
+
+@keyframes nova-wave-arm {
+  0% { transform: rotate(-23deg); }
+  22% { transform: rotate(-118deg); }
+  40% { transform: rotate(-92deg); }
+  58% { transform: rotate(-122deg); }
+  76% { transform: rotate(-94deg); }
+  100% { transform: rotate(-23deg); }
+}
+
+@keyframes nova-wake-glide {
+  0% { transform: translate3d(0, 28px, 0) scale(0.94); opacity: 0.88; }
+  60% { transform: translate3d(0, -10px, 0) scale(1.02); opacity: 1; }
+  100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+}
+
+@keyframes nova-scan-beam {
+  0%, 100% { transform: translate3d(-24px, 0, 0); }
+  50% { transform: translate3d(24px, 0, 0); }
+}
+
+@keyframes nova-blink-eye {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95%, 97% { transform: scaleY(0.12); }
+}
+
+@keyframes nova-eye-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.94; }
+  50% { transform: scale(1.09); opacity: 1; }
+}
+
+@keyframes nova-bubble-in {
+  0% { transform: translate3d(-8px, 6px, 0) scale(0.96); opacity: 0; }
+  100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+}
+
+@keyframes nova-sheet-up {
+  0% { transform: translate3d(0, 100%, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+.anim-float-body {
+  animation: nova-float-body 3.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.anim-float-head {
+  animation: nova-float-head 3.8s ease-in-out infinite;
+  animation-delay: -0.18s;
+  transform-origin: 180px 142px;
+  will-change: transform;
+}
+
+.anim-float-arm-l {
+  animation: nova-float-arm-l 3.8s ease-in-out infinite;
+  animation-delay: -0.22s;
+  will-change: transform;
+}
+
+.anim-float-arm-r {
+  animation: nova-float-arm-r 3.8s ease-in-out infinite;
+  animation-delay: -0.28s;
+  will-change: transform;
+}
+
+.anim-wave-arm {
+  animation: nova-wave-arm 1.85s cubic-bezier(0.32, 0.72, 0.25, 1) forwards;
+  transform-origin: 0px 0px;
+  will-change: transform;
+}
+
+.anim-wake-glide {
+  animation: nova-wake-glide 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-shadow-breathe {
+  animation: nova-shadow-breathe 3.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.anim-thruster {
+  animation: nova-thruster-pulse 2s ease-in-out infinite;
+  will-change: opacity;
+}
+
+.anim-scan {
+  animation: nova-scan-beam 1.25s ease-in-out infinite;
+  will-change: transform;
+}
+
+.anim-blink {
+  animation: nova-blink-eye 4.6s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.anim-eye-pulse {
+  animation: nova-eye-pulse 1.2s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.anim-bubble-in {
+  animation: nova-bubble-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-sheet-up {
+  animation: nova-sheet-up 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Responsive Nova stage */
+.nova-stage-layout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.nova-robot-frame {
+  width: clamp(200px, 52vw, 295px);
+  height: clamp(220px, 34svh, 325px);
+  flex-shrink: 0;
+}
+
+@media (min-width: 768px) {
+  .nova-stage-layout {
+    flex-direction: row;
+    gap: 1.5rem;
+  }
+  .nova-robot-frame {
+    width: clamp(250px, 28vw, 340px);
+    height: clamp(275px, 44svh, 375px);
+  }
+  .nova-bubble-offset {
+    margin-top: -3.5rem;
+  }
+}
+
+.aura-terminal {
+  min-width: 210px;
+  padding: 0.75rem 0.9rem;
+  border-left: 1px solid rgba(37, 99, 235, 0.28);
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.02em;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+}
+
+.aura-terminal-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.5rem;
+  color: var(--ink);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.aura-terminal-dot {
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 999px;
+  background: #22c55e;
+  box-shadow: 0 0 0.5rem rgba(34, 197, 94, 0.7);
+}
+
+.aura-terminal-lines {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.aura-terminal-lines > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+
+.aura-terminal-lines span { color: var(--ink-muted); }
+.aura-terminal-lines b { color: var(--ink); font-weight: 500; text-align: right; }
+
+html.dark .aura-terminal { background: rgba(15, 23, 42, 0.18); }
+
+@media (max-width: 767px) {
+  .aura-terminal {
+    width: min(100%, 340px);
+    border-left: 0;
+    border-top: 1px solid rgba(37, 99, 235, 0.28);
+    padding-top: 0.8rem;
+  }
+}
+
+.subtle-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.subtle-scroll::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.3);
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-float-body,
+  .anim-float-head,
+  .anim-float-arm-l,
+  .anim-float-arm-r,
+  .anim-shadow-breathe,
+  .anim-thruster,
+  .anim-scan,
+  .anim-blink,
+  .anim-eye-pulse,
+  .anim-wave-arm,
+  .anim-wake-glide {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,30 @@
+# Runtime data & local network caches (keep private)
+devices_known.json
+events.json
+history.json
+oui.csv
+doctor_history.json
+isp_profile.json
+speed_history.json
+heatmap.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Node / Build / Env
+node_modules/
+.env
+.env.*
+dist/
+*.zip
+

@@ -1,0 +1,105 @@
+name: CI / CD
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    name: Verify (${{ matrix.os }}, Node ${{ matrix.node-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest, windows-latest ]
+        node-version: [ '20', '22' ]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Node dependencies
+        shell: bash
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: TypeScript check
+        run: npm run lint
+
+      - name: Run Node pairing, guardian, security & action-routing tests
+        run: npm test
+
+      - name: Byte-compile original Aura Python modules
+        run: python -m py_compile aura-engine/server.py aura-engine/extras.py aura-engine/features.py aura-engine/qrcode_gen.py
+
+      - name: Run all 30 original Aura Python tests
+        run: python -m unittest discover -s aura-engine/tests -v
+
+      - name: Build production frontend
+        run: npm run build
+
+  package-cd:
+    name: Package Windows & Ubuntu Bundle (CD)
+    needs: verify
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies and build
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install --no-audit --no-fund
+          fi
+          npm run build
+
+      - name: Create ready-to-run release archive
+        run: |
+          mkdir -p release/aura
+          cp -r dist server server.ts aura-engine tests start-windows.bat start-ubuntu.sh install-autostart-windows.bat install-autostart-ubuntu.sh package.json .env.example .gitignore tsconfig.json vite.config.ts README.md LICENSE release/aura/
+          [ -f package-lock.json ] && cp package-lock.json release/aura/ || true
+          [ -f bun.lock ] && cp bun.lock release/aura/ || true
+          chmod +x release/aura/start-ubuntu.sh release/aura/install-autostart-ubuntu.sh
+          cd release && zip -r ../aura-bundle.zip aura
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: aura-bundle
+          path: aura-bundle.zip
+
+      - name: Publish GitHub Release on version tags
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: aura-bundle.zip
+          generate_release_notes: true

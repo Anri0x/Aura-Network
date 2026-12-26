@@ -1,0 +1,17 @@
+{
+  "name": "aura-network-intelligence",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Wi-Fi Radar, Spectrum Analyzer, LAN Device & Security Monitor, Smart Doctor, ISP Report, Heatmap, Guest QR, Gaming & DNS Benchmark suite.",
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js && node --check lib/features.js && node --check lib/network.js",
+    "lint": "node --check server.js && node --check lib/features.js && node --check lib/network.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "qrcode": "^1.5.4"
+  }
+}
