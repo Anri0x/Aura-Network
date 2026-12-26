@@ -455,6 +455,7 @@ export default function App() {
     const next: Language = language === 'ka' ? 'en' : 'ka';
     voice.stopListening();
     voice.stopSpeaking();
+    if (messages.length === 0) setBubbleText(INTRO_TEXT[next]);
     setLanguage(next);
     if (!hasWoken) setBubbleText(WELCOME_BUBBLE[next]);
   }
@@ -848,10 +849,7 @@ export default function App() {
     return (
       <div className="min-h-screen h-[100svh] studio-backdrop flex flex-col justify-between overflow-hidden relative">
         {/* Minimal floating corner controls — identical calm spirit to TBL-AI */}
-        <div className="w-full px-4 sm:px-6 pt-4 flex items-center justify-between z-10">
-          <span className="font-display text-sm font-semibold tracking-tight opacity-80">
-            Aura
-          </span>
+        <div className="w-full px-4 sm:px-6 pt-4 flex items-center justify-end z-10">
           <div className="flex items-center gap-1.5">
             <button
               type="button"
